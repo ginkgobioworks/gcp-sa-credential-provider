@@ -21,6 +21,9 @@ jobs:
       with:
         go-version: '1.25'
 
+    - name: Vet
+      run: go vet ./...
+
     - name: Build
       env:
         GOOS: linux
