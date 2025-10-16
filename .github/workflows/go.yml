@@ -14,21 +14,42 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v4
-      with:
-        go-version: '1.25'
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.25'
 
-    - name: Vet
-      run: go vet ./...
+      - name: Vet
+        run: go vet ./...
 
-    - name: Build
-      env:
-        GOOS: linux
-        CGO_ENABLED: 0
-      run: go build -v -ldflags "-s -w" ./...
+      - name: Build
+        env:
+          GOOS: linux
+          CGO_ENABLED: 0
+        run: go build -v -ldflags "-s -w" ./...
 
-    - name: Test
-      run: go test -v ./...
+      - name: Test
+        run: go test -v ./...
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcp-sa-credential-provider
+          path: gcp-sa-credential-provider
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    steps:
+      - name: Download Binary
+        uses: actions/download-artifact@v5
+        with:
+          name: gcp-sa-credential-provider
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gcp-sa-credential-provider
