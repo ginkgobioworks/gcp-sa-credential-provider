@@ -53,4 +53,8 @@ jobs:
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          # This repo has release immutability enabled so this action can only
+          # create draft releases. Once a draft is ready, it must be manually
+          # released using the GitHub UI.
+          draft: true
           files: gcp-sa-credential-provider
